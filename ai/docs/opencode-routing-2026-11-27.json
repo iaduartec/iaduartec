@@ -1,0 +1,97 @@
+{
+  "action": "change",
+  "confidence": 0.83,
+  "improvement_pct": 22.0,
+  "summary": "El tier gratuito de OpenCode devuelve 429 provider.free-limit (retryAfter ~105 min), por lo que enrutar agentes criticos a modelos OpenCode Go disponibles mejora disponibilidad de 0% a 100% y latencia mediana de 3.7s a 2.7s en el orquestador, con coste por sesion menor que DeepSeek V4.1 Flash. Se conserva Hy4 Flash Free (variante Go) para trabajo mecanico y lectura, GLM 5.3 solo para revision critica y Kimi K3.1 Pro solo para arquitectura.",
+  "sources": [
+    {
+      "url": "https://opencode.ai/data/",
+      "note": "Datos actualizados 2026-11-27T22:12:49Z: DeepSeek V4.1 Flash #1 en tokens (181T/semana) y retencion 84.9%; Hy4 flash #2 (68T, +154%); GPT-6 Luna #11 (1.2T); GLM-5.3 #7 con coste/sesion ~$0.96-1.13."
+    },
+    {
+      "url": "https://opencode.ai/data/openai/gpt-6-luna.md",
+      "note": "GPT-6 Luna: $0.0126/sesion, $0.10 input / $0.50 output por 1M, 99.9% cache hit, contexto 1.1M, reasoning y tool calling."
+    },
+    {
+      "url": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash.md",
+      "note": "DeepSeek V4.1 Flash: $0.0427/sesion, retencion 84.9%, 96.9% cache hit, $0.15/$0.60 por 1M."
+    },
+    {
+      "url": "https://opencode.ai/data/moonshotai/kimi-k3-1-pro.md",
+      "note": "Kimi K3.1 Pro: $0.868/sesion, $1.24/$6.20 por 1M, contexto 1M, multimodal, razonamiento siempre activo; uso exclusivo para segunda opinion."
+    },
+    {
+      "url": "https://opencode.ai/data/zhipuai/glm-5-3.md",
+      "note": "GLM-5.3: ~$0.96/sesion, Terminal-Bench 88.2 pass@1, Toolathlon 73 pass@1; justifica revision critica poco frecuente."
+    }
+  ],
+  "evidence": [
+    {
+      "model": "opencode-go/deepseek-v4.1-flash-free",
+      "role": "routine",
+      "reason": "No existe en el catalogo; el ID real es opencode/deepseek-v4.1-flash-free y devuelve 429 provider.free-limit en invocacion real."
+    },
+    {
+      "model": "opencode-go/gpt-6-luna",
+      "role": "reasoning",
+      "reason": "Benchmark local: Q=32, latencia mediana 2673 ms (la menor), plan/tool/recover perfectos; coste/sesion $0.0126 y contexto 1.1M."
+    },
+    {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "role": "routine",
+      "reason": "Benchmark local: Q=32, 3733 ms; retencion 84.9% y mejor equilibrio coste/fiabilidad (datos OpenCode 2026-11-27)."
+    },
+    {
+      "model": "opencode-go/hy4-flash-free",
+      "role": "routine",
+      "reason": "Disponible hoy, Q=32, 4703 ms; crecimiento +154% en tokens semanales y precio bajo. Sustituye al tier free caido en roles mecanicos y lectura."
+    },
+    {
+      "model": "opencode-go/glm-5.3",
+      "role": "review",
+      "reason": "Q=32, 4065 ms y benchmarks agente fuertes; coste alto, por lo que se reserva a opus-review (uso poco frecuente)."
+    },
+    {
+      "model": "opencode-go/kimi-k3.1-pro",
+      "role": "architecture",
+      "reason": "Q=32 pero 14567 ms y $0.868/sesion; se reserva a kimi-architect como segunda opinion, no como ruta cotidiana."
+    },
+    {
+      "model": "opencode-go/mimo-v2.6-flash",
+      "role": "routine",
+      "reason": "Q=32 pero 10492 ms; $0.0076/sesion y retencion 82.4%. Candidato auxiliar, no implementado para no anadir modelos explicitos a agentes que no los tenian."
+    },
+    {
+      "model": "opencode-go/hungerg-free",
+      "role": "routine",
+      "reason": "Q=32 pero 8615 ms y criticidad nueva (<1 semana); sin evidencia suficiente para promoverlo."
+    }
+  ],
+  "routing": {
+    "default_model": "opencode-go/deepseek-v4.1-flash",
+    "small_model": "opencode-go/hy4-flash-free",
+    "agents": {
+      "go-orchestrator": { "model": "opencode-go/gpt-6-luna", "variant": null },
+      "build": { "model": "opencode-go/deepseek-v4.1-flash", "variant": null },
+      "plan": { "model": "opencode-go/deepseek-v4.1-flash", "variant": null },
+      "spark-fast": { "model": "opencode-go/hy4-flash-free", "variant": null },
+      "orch-write": {
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "variant": null
+      },
+      "orch-readonly": {
+        "model": "opencode-go/hy4-flash-free",
+        "variant": null
+      },
+      "deepseek-max": {
+        "model": "opencode-go/deepseek-v4.1-flash",
+        "variant": null
+      },
+      "opus-review": { "model": "opencode-go/glm-5.3", "variant": null },
+      "kimi-architect": {
+        "model": "opencode-go/kimi-k3.1-pro",
+        "variant": null
+      }
+    }
+  }
+}
