@@ -114,13 +114,13 @@ deploy job: needs verify, environment production, appleboy/ssh-action v1.2.5
 ### 2.1 web-duartec timer — backup y disable
 
 ```bash
-mkdir -p ~/infra-audit/backups-2026-09-06/web-duartec-untracked
-cp -v /srv/apps/web-duartec/scripts/auto-update.sh ~/infra-audit/backups-2026-09-06/web-duartec-auto-update.sh.bak
+mkdir -p ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked
+cp -v /srv/apps/web-duartec/scripts/auto-update.sh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-auto-update.sh.bak
 # -> 2.8K rwxrwxr-x
 
-sudo cp -v /etc/systemd/system/web-duartec-auto-update.timer ~/infra-audit/backups-2026-09-06/
-sudo cp -v /etc/systemd/system/web-duartec-auto-update.service ~/infra-audit/backups-2026-09-06/
-sudo chown ubuntu:ubuntu ~/infra-audit/backups-2026-09-06/web-duartec-auto-update.*
+sudo cp -v /etc/systemd/system/web-duartec-auto-update.timer ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/
+sudo cp -v /etc/systemd/system/web-duartec-auto-update.service ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/
+sudo chown ubuntu:ubuntu ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-auto-update.*
 
 sudo systemctl disable --now web-duartec-auto-update.timer
 # Removed /etc/systemd/system/timers.target.wants/web-duartec-auto-update.timer
@@ -138,9 +138,9 @@ Pre: 3 untracked no son dirty tracked, pero bloquean limpieza conceptual; se cua
 
 ```bash
 git -C /srv/apps/web-duartec fetch origin
-cp -v /srv/apps/web-duartec/scripts/auto-update.sh ~/infra-audit/backups-2026-09-06/web-duartec-untracked/
-cp -v /srv/apps/web-duartec/scripts/dev-server.sh ~/infra-audit/backups-2026-09-06/web-duartec-untracked/
-cp -v /srv/apps/web-duartec/tests/e2e/dynamic-detail-routes.spec.ts ~/infra-audit/backups-2026-09-06/web-duartec-untracked/
+cp -v /srv/apps/web-duartec/scripts/auto-update.sh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked/
+cp -v /srv/apps/web-duartec/scripts/dev-server.sh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked/
+cp -v /srv/apps/web-duartec/tests/e2e/dynamic-detail-routes.spec.ts ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked/
 # auto-update.sh 2.8K, dev-server.sh 1.5K, dynamic-detail-routes.spec.ts 621B
 
 rm -v /srv/apps/web-duartec/scripts/auto-update.sh /srv/apps/web-duartec/scripts/dev-server.sh /srv/apps/web-duartec/tests/e2e/dynamic-detail-routes.spec.ts
@@ -169,7 +169,7 @@ Alternativa considerada: `git stash push --include-untracked` — no necesaria p
 ### 2.3 portfolio dirty — patch + stash + reset
 
 ```bash
-git -C /srv/apps/portfolio diff > ~/infra-audit/backups-2026-09-06/portfolio-dirty.patch
+git -C /srv/apps/portfolio diff > ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/portfolio-dirty.patch
 # 28K, 615 líneas: finance-logic 2L + testing-portfolio 2L + AGENTS.md 500+ líneas
 
 git -C /srv/apps/portfolio stash push -m "pre-tanda4-dirty-3files" --include-untracked
@@ -231,10 +231,10 @@ merge ff-only checks:
 - portfolio: HEAD ancestor of origin/main => ff-only posible (1 commit a8187c2 pendiente)
 
 Backups verificación:
-- ~/infra-audit/backups-2026-09-06/web-duartec-auto-update.sh.bak (2.8K)
-- ~/infra-audit/backups-2026-09-06/web-duartec-auto-update.timer/.service (214B/474B)
-- ~/infra-audit/backups-2026-09-06/web-duartec-untracked/{auto-update.sh,dev-server.sh,dynamic-detail-routes.spec.ts}
-- ~/infra-audit/backups-2026-09-06/portfolio-dirty.patch (28K, 615 líneas) + stash@{0}
+- ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-auto-update.sh.bak (2.8K)
+- ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-auto-update.timer/.service (214B/474B)
+- ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked/{auto-update.sh,dev-server.sh,dynamic-detail-routes.spec.ts}
+- ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/portfolio-dirty.patch (28K, 615 líneas) + stash@{0}
 ```
 
 No se tocó Caddy, OpenClaw, trading, ni `docker rmi`. Solo systemd + git locales.
@@ -246,8 +246,8 @@ No se tocó Caddy, OpenClaw, trading, ni `docker rmi`. Solo systemd + git locale
 ```bash
 sudo systemctl enable --now web-duartec-auto-update.timer
 # o restaurar units desde backup si se borraron:
-sudo cp ~/infra-audit/backups-2026-09-06/web-duartec-auto-update.timer /etc/systemd/system/
-sudo cp ~/infra-audit/backups-2026-09-06/web-duartec-auto-update.service /etc/systemd/system/
+sudo cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-auto-update.timer /etc/systemd/system/
+sudo cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-auto-update.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now web-duartec-auto-update.timer
 systemctl status web-duartec-auto-update.timer
@@ -257,10 +257,10 @@ systemctl status web-duartec-auto-update.timer
 
 ```bash
 # restaurar untracked
-cp -v ~/infra-audit/backups-2026-09-06/web-duartec-untracked/auto-update.sh /srv/apps/web-duartec/scripts/auto-update.sh
-cp -v ~/infra-audit/backups-2026-09-06/web-duartec-untracked/dev-server.sh /srv/apps/web-duartec/scripts/dev-server.sh
+cp -v ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked/auto-update.sh /srv/apps/web-duartec/scripts/auto-update.sh
+cp -v ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked/dev-server.sh /srv/apps/web-duartec/scripts/dev-server.sh
 mkdir -p /srv/apps/web-duartec/tests/e2e
-cp -v ~/infra-audit/backups-2026-09-06/web-duartec-untracked/dynamic-detail-routes.spec.ts /srv/apps/web-duartec/tests/e2e/
+cp -v ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/web-duartec-untracked/dynamic-detail-routes.spec.ts /srv/apps/web-duartec/tests/e2e/
 
 # volver a rama codex
 git -C /srv/apps/web-duartec checkout codex/instruction-safety-cleanup-20260906
@@ -279,7 +279,7 @@ git -C /srv/apps/portfolio stash pop
 # o stash apply si se quiere conservar backup:
 git -C /srv/apps/portfolio stash apply stash@{0}
 # fallback patch:
-git -C /srv/apps/portfolio apply ~/infra-audit/backups-2026-09-06/portfolio-dirty.patch
+git -C /srv/apps/portfolio apply ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/portfolio-dirty.patch
 git -C /srv/apps/portfolio status --porcelain
 ```
 
@@ -296,6 +296,6 @@ curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/
 
 ## Notas finales
 
-- Timer retirado sin borrar archivo script (cuarentena en ~/infra-audit/backups-2026-09-06). Próximo deploy debe usar Actions (verify + SSH deploy) o Vercel; no hay riesgo de `reset --hard` ciego cada 5min.
+- Timer retirado sin borrar archivo script (cuarentena en ~/.agents/scratch/backups/infra-audit-backups-2026-09-06). Próximo deploy debe usar Actions (verify + SSH deploy) o Vercel; no hay riesgo de `reset --hard` ciego cada 5min.
 - web-duartec local main desfasado 6 commits a propósito — próximo CI `merge --ff-only` lo pondrá al día sin `git pull` manual prematuro. Si se requiere alinear ya: `git -C /srv/apps/web-duartec merge --ff-only origin/main` (idempotente, sin reinicio).
 - portfolio dirty rescatado a patch y stash — deploy-production.yml ya no fallará por `Refusing deploy: tracked checkout has local changes`.

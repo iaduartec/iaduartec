@@ -69,4 +69,23 @@ authoritative. Project Bridge does not launch agents or execute handoff text.
 - Do not run `npm install` in migrated projects; use `pnpm install`, `pnpm add`, `pnpm remove`, `pnpm exec`, `pnpm dlx`.
 - Use reproducible lockfiles in CI (`pnpm install --frozen-lockfile`).
 - Do not modify production services automatically; treat them as PROTECTED.
-- To invoke the real npm explicitly, use `npm __real__ ...` or set `NPM_USE_REAL=1`.
+- Invoke pnpm explicitly in pnpm projects and npm in legacy npm projects. Do not depend on PATH interception or assume npm commands are translated.
+- The compatibility path at `~/.local/bin/npm` now passes all arguments to authentic npm; `npm __real__ ...` remains a compatibility escape hatch.
+
+## Artefactos temporales y backups
+
+Antes de crear backups, capturas de navegador, scripts de diagnóstico o directorios de trabajo efímeros, usa siempre estas rutas bajo `~/.agents/scratch/`:
+
+| Tipo | Ruta |
+|---|---|
+| Backups pre-edición | `~/.agents/scratch/backups/` |
+| Capturas de navegador | `~/.agents/scratch/captures/` |
+| Scripts temporales | `~/.agents/scratch/scripts/` |
+| Work dirs / clones sintéticos | `~/.agents/scratch/work/` |
+| Auditorías / evidencias | `~/.agents/scratch/evidence/` |
+
+Reglas:
+- NO usar `/tmp` para artefactos que puedan persistir entre sesiones.
+- Nombrar con fecha cuando aplique: `backups/YYYYMMDD-descripcion/`.
+- `~/.agents/scratch/` está gitignoreado; NO hacer commit de su contenido.
+- Limpiar `~/.agents/scratch/work/` al finalizar la tarea; `backups/` y `evidence/` se conservan hasta limpieza periódica.

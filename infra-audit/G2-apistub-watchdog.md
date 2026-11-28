@@ -112,11 +112,11 @@ ls -la /home/ubuntu/scripts/  # No such file or directory
 ### Backups (antes de tocar)
 
 ```bash
-mkdir -p ~/infra-audit/backups-2026-09-06
-systemctl cat api-stub > ~/infra-audit/backups-2026-09-06/api-stub.service.bak
-crontab -l > ~/infra-audit/backups-2026-09-06/crontab.pre-G2.bak
+mkdir -p ~/.agents/scratch/backups/infra-audit-backups-2026-09-06
+systemctl cat api-stub > ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/api-stub.service.bak
+crontab -l > ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G2.bak
 
-ls -lh ~/infra-audit/backups-2026-09-06/
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/
 # api-stub.service.bak (588 B)
 # crontab.pre-G2.bak   (385 B)
 ```
@@ -158,7 +158,7 @@ sudo cat /var/spool/cron/crontabs/ubuntu
 # 15 7 * * * /srv/automation/cnmv-pdmr/scripts/daily_ingest.sh ...
 # 0 */4 * * * /home/ubuntu/mission-bridge/scripts/sync-youtube-cookies.sh
 
-diff -u ~/infra-audit/backups-2026-09-06/crontab.pre-G2.bak <(crontab -l)
+diff -u ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G2.bak <(crontab -l)
 # -* * * * * /home/ubuntu/scripts/api_watchdog.sh   (única línea eliminada)
 ```
 
@@ -207,8 +207,8 @@ Sep 06 03:07:01 postfix/sendmail[4002190]: fatal: ...  # último antes del fix (
 
 ```bash
 ls -lh /etc/systemd/system/api-stub.service  # -rw-r--r-- 549 B (disabled, no borrado)
-cat ~/infra-audit/backups-2026-09-06/api-stub.service.bak  # presente
-cat ~/infra-audit/backups-2026-09-06/crontab.pre-G2.bak    # con api_watchdog
+cat ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/api-stub.service.bak  # presente
+cat ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G2.bak    # con api_watchdog
 ```
 
 ---
@@ -226,7 +226,7 @@ curl -s http://127.0.0.1:8080/health | head -5
 # {"status":"ok","service":"api-stub",...}
 
 # Si se borró el unit file en futuro:
-sudo cp ~/infra-audit/backups-2026-09-06/api-stub.service.bak /etc/systemd/system/api-stub.service
+sudo cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/api-stub.service.bak /etc/systemd/system/api-stub.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now api-stub
 ```
@@ -235,7 +235,7 @@ sudo systemctl enable --now api-stub
 
 ```bash
 # Restaurar backup completo
-crontab ~/infra-audit/backups-2026-09-06/crontab.pre-G2.bak
+crontab ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G2.bak
 crontab -l | cat
 # verifica que vuelve "* * * * * /home/ubuntu/scripts/api_watchdog.sh"
 

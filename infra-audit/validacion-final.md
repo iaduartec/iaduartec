@@ -176,7 +176,7 @@ Swap: 8.0Gi total, 4.1Gi used, 3.9Gi free
   - cache:           34M
 ```
 
-### Cuarentena (`~/infra-audit/backups-2026-09-06/cuarentena-*.tgz`)
+### Cuarentena (`~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-*.tgz`)
 ```
 -rw-r--r--  29M  cuarentena-mariadb-data.tgz        (docker volume duartec-voice-ai_mariadb_data)
 -rw-r--r-- 427K  cuarentena-n8n-data.tgz            (n8n legacy volume)
@@ -300,7 +300,7 @@ systemctl is-enabled web-duartec-auto-update.timer → disabled
 df -h / → 194G 89G 105G 46%
 du -sh ~/infra-audit → 561M
 du -sh ~/.openclaw → 6.4G
-ls -lh ~/infra-audit/backups-2026-09-06/cuarentena-*.tgz → 8 ficheros 527M total
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-*.tgz → 8 ficheros 527M total
 ```
 
 ---

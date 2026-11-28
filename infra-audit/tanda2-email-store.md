@@ -28,7 +28,7 @@ Stack indica **unhandled 'error' event** de Node (`node:events:487 throw er; // 
 IMAP_HOST=imap.serviciodecorreo.es
 IMAP_PORT=993
 IMAP_USER=sgomez@duartec.es
-IMAP_PASSWORD=Honda2024
+IMAP_PASSWORD=<redacted>
 IMAP_SECURE=true
 SMTP_HOST=smtp.serviciodecorreo.es
 MAIL_IMAP_HOST=imap.serviciodecorreo.es
@@ -246,10 +246,10 @@ cp ~/duartec-infra/email_store_mariadb.js.pre-tanda2 ~/duartec-infra/email_store
 cp ~/duartec-infra/docker-compose.yml.pre-tanda2 ~/duartec-infra/docker-compose.yml
 docker compose -f ~/duartec-infra/docker-compose.yml up -d email-store
 # alternativa si fuera imagen prebuilt sin fuente: documentar cuarentena con restart backoff aumentado y healthcheck
-# backups permanentes en ~/infra-audit/backups-2026-09-06/ (cuarentena-mariadb-data.tgz etc) + TIMESTAMP.txt 2026-09-06T02:15:06+00:00
+# backups permanentes en ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/ (cuarentena-mariadb-data.tgz etc) + TIMESTAMP.txt 2026-09-06T02:15:06+00:00
 ```
 
-Backups en `~/infra-audit/backups-2026-09-06/` intactos. Compose original guardado en `docker-compose.yml.pre-tanda2`.
+Backups en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` intactos. Compose original guardado en `docker-compose.yml.pre-tanda2`.
 
 ---
 
@@ -262,7 +262,7 @@ Backups en `~/infra-audit/backups-2026-09-06/` intactos. Compose original guarda
 - **Próximos riesgos:**
   1. `imap.serviciodecorreo.es` sigue timeout → cada poll (60s) generará `[imap] error event ETIMEOUT` log pero ya no crashea. Si el IMAP es crítico, considerar alerta (monitoring de logs `grep "\[imap\] error event"`).
   2. `healthcheck` solo mira DB, no IMAP. Si IMAP lleva horas caído no se refleja en `healthy`. Propuesta: añadir métrica `/health` que exponga `lastImapErrorTs` y `lastPollSuccess`.
-  3. Credenciales en env (`IMAP_PASSWORD=Honda2024` en plaintext docker inspect) — rotar y mover a secret.
+  3. Credenciales en env (`IMAP_PASSWORD=<redacted>` en plaintext docker inspect) — rotar y mover a secret.
   4. Entrypoint aún hace `npm ci` en `Recreate` (normal). Para evitarlo totalmente, usar `Dockerfile` con `COPY package*.json && npm ci` en build stage, y `node:24-bookworm-slim` solo runtime.
   5. `node_modules` persiste en overlay tras `restart` pero no tras `compose down` o `Recreate`. Si se hace `down`, volverá a hacer `npm ci`.
   6. Pool MySQL sin reconexión explícita ante MariaDB restart — ya tiene `createPool` con waitForConnections, pero vigilar.

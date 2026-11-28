@@ -90,9 +90,9 @@ Análisis: archivo es puro `node:http` static server, sin deps `~/output`. **Apt
 
 ### Backups previos (ejecutados)
 ```bash
-mkdir -p ~/infra-audit/backups-2026-09-06
-cp -a ~/output/playwright/hub-link-audit/static-sites-server.mjs ~/infra-audit/backups-2026-09-06/static-sites-server.mjs.bak
-systemctl --user cat duartec-static-sites > ~/infra-audit/backups-2026-09-06/duartec-static-sites.unit.bak
+mkdir -p ~/.agents/scratch/backups/infra-audit-backups-2026-09-06
+cp -a ~/output/playwright/hub-link-audit/static-sites-server.mjs ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/static-sites-server.mjs.bak
+systemctl --user cat duartec-static-sites > ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-static-sites.unit.bak
 ```
 - `static-sites-server.mjs.bak`: 2.5K ✔
 - `duartec-static-sites.unit.bak`: 377 bytes ✔
@@ -159,8 +159,8 @@ Si el nuevo path falla (p.ej. permisos `/srv/apps/static-sites`):
 
 ```bash
 # Restaurar fuentes
-cp -a ~/infra-audit/backups-2026-09-06/static-sites-server.mjs.bak ~/output/playwright/hub-link-audit/static-sites-server.mjs
-cp ~/infra-audit/backups-2026-09-06/duartec-static-sites.unit.bak ~/.config/systemd/user/duartec-static-sites.service
+cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/static-sites-server.mjs.bak ~/output/playwright/hub-link-audit/static-sites-server.mjs
+cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-static-sites.unit.bak ~/.config/systemd/user/duartec-static-sites.service
 # O si el backup unit no existe: restaurar manual con ExecStart nvm viejo (ajustar a v24.20.0 si hace falta):
 # ExecStart=/home/ubuntu/.nvm/versions/node/v24.20.0/bin/node /home/ubuntu/output/playwright/hub-link-audit/static-sites-server.mjs
 systemctl --user daemon-reload
@@ -170,7 +170,7 @@ ss -lntup | grep 19180
 curl -s -o /dev/null -w "%{http_code}" http://100.103.134.102:19180/espacio/
 ```
 
-Nota: el archivo original `~/output/playwright/hub-link-audit/static-sites-server.mjs` se **conservó** (solo `cp -a`, no `mv`), por lo que rollback es trivial. El backup en `~/infra-audit/backups-2026-09-06/` garantiza reversión aunque se borre `~/output`.
+Nota: el archivo original `~/output/playwright/hub-link-audit/static-sites-server.mjs` se **conservó** (solo `cp -a`, no `mv`), por lo que rollback es trivial. El backup en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` garantiza reversión aunque se borre `~/output`.
 
 ---
 

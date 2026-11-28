@@ -3,8 +3,8 @@
 > **Host:** kiri-vnic (Ubuntu 24.04, Oracle ARM64)  
 > **Operator:** subagente Tanda 1 (muse-spark)  
 > **Objetivo:** retirar SOLO proyecto compose `n8n` (5 servicios) sin tocar `n8n-unified` ni `duartec-voice-ai_n8n_data_unified`  
-> **Compose:** `~/n8n/compose.yml` (idéntico a backup `~/infra-audit/backups-2026-09-06/compose/n8n-compose.yml`)  
-> **Backup cuarentena:** `~/infra-audit/backups-2026-09-06/` (tars + ROLLBACK.md)
+> **Compose:** `~/n8n/compose.yml` (idéntico a backup `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/n8n-compose.yml`)
+> **Backup cuarentena:** `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` (tars + ROLLBACK.md)
 
 ---
 
@@ -76,7 +76,7 @@ docker compose -f ~/n8n/compose.yml -p n8n down
 - `docker volume ls | grep n8n` → **preservados** (NO borrados, cuarentena 14d):
   ```
   duartec-voice-ai_n8n_data_unified  ← canónico, NO tocado
-  n8n_n8n-data                       ← cuarentena (tar ~/infra-audit/backups-2026-09-06/cuarentena-n8n-data.tgz 427K)
+  n8n_n8n-data                       ← cuarentena (tar ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-n8n-data.tgz 427K)
   n8n_sandbox-tls                    ← cuarentena (tar 12K)
   ```
 - `docker ps --format ... | wc -l` → **24** (29−5=24) OK.
@@ -178,7 +178,7 @@ n8n-runners 18.72MiB (canónico)
 - Proyecto compose `n8n` (5 contenedores): `n8n-n8n-1` (ace03195c465, 0wf, 0.0.0.0:5678), `n8n-runners-1` (5680/tcp), `n8n-sandbox-api-1` (healthy), `n8n-sandbox-runner-1-1` (dind privileged), `n8n-searxng-1`. Red `n8n_default` (172.20.0.0/16, br-0c533ab473f9) eliminada. `docker compose -p n8n down` sin `--volumes`.
 
 ### Qué NO se tocó (cuarentena 14d)
-- Volúmenes: `n8n_n8n-data`, `n8n_sandbox-tls` preservados (tars en `~/infra-audit/backups-2026-09-06/cuarentena-*.tgz`), volumen canónico `duartec-voice-ai_n8n_data_unified` intacto.
+- Volúmenes: `n8n_n8n-data`, `n8n_sandbox-tls` preservados (tars en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-*.tgz`), volumen canónico `duartec-voice-ai_n8n_data_unified` intacto.
 - Imágenes: NO `docker rmi` (candidatas anotadas arriba).
 - Todo `duartec-voice-ai` (n8n-unified, n8n-runners, caddy, ollama, mariadb, etc.) y openclaw/insforge.
 - Binario `/usr/local/bin/n8n` inexistente en host — no purgado (falso positivo explicado).
@@ -187,15 +187,15 @@ n8n-runners 18.72MiB (canónico)
 - `docker ps` 24 activos (29−5) ✅, `n8n-unified` Up 3d ✅, `ss 0.0.0.0:5678` VACÍO (cierre seguridad) ✅, `ss 5680` vacío host pero 5680/tcp interno ok (n8n-runners) ✅, `wget localhost:5678` dentro de n8n-unified 200 ✅, `docker logs` sin crash ✅, `systemctl --failed` solo postfix preexistente ⚠️, `journalctl` solo ruido veth/br post-down.
 
 ### Rollback
-Apunta a `~/infra-audit/backups-2026-09-06/ROLLBACK.md` §1:
+Apunta a `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/ROLLBACK.md` §1:
 ```bash
 docker compose -f ~/n8n/compose.yml up -d
 # o desde backup:
-docker compose -f ~/infra-audit/backups-2026-09-06/compose/n8n-compose.yml --env-file ~/infra-audit/backups-2026-09-06/compose/n8n-legacy.env up -d
+docker compose -f ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/n8n-compose.yml --env-file ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/n8n-legacy.env up -d
 # fallback:
 docker start n8n-n8n-1 n8n-runners-1 n8n-sandbox-api-1 n8n-sandbox-runner-1-1 n8n-searxng-1
 # restaurar volúmenes si daño:
-docker volume create n8n_n8n-data && docker run --rm -v n8n_n8n-data:/data -v ~/infra-audit/backups-2026-09-06:/backup ubuntu tar xzf /backup/cuarentena-n8n-data.tgz -C /data
+docker volume create n8n_n8n-data && docker run --rm -v n8n_n8n-data:/data -v ~/.agents/scratch/backups/infra-audit-backups-2026-09-06:/backup ubuntu tar xzf /backup/cuarentena-n8n-data.tgz -C /data
 ```
 
 ### Próximo riesgo

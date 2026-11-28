@@ -56,11 +56,11 @@ sha256:230519a8ed4217eaaa1302fa00f1a7f18c3ae7a7c573aa37efab2ecc7abfbea3 (id idé
 
 ### Backup previo
 ```
-cp ~/duartec-infra/docker-compose.yml ~/infra-audit/backups-2026-09-06/compose/docker-compose.yml.pre-tanda1b
-cp ~/duartec-infra/.env ~/infra-audit/backups-2026-09-06/compose/.env.pre-tanda1b
-cp /home/ubuntu/n8n/.env ~/infra-audit/backups-2026-09-06/compose/n-env.pre-tanda1b
+cp ~/duartec-infra/docker-compose.yml ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/docker-compose.yml.pre-tanda1b
+cp ~/duartec-infra/.env ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/.env.pre-tanda1b
+cp /home/ubuntu/n8n/.env ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/n-env.pre-tanda1b
 ```
-Todos en `~/infra-audit/backups-2026-09-06/` junto a cuarentena `*.tgz` + `ROLLBACK.md` de Tanda 1.
+Todos en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` junto a cuarentena `*.tgz` + `ROLLBACK.md` de Tanda 1.
 
 ### Cambios en `~/duartec-infra/docker-compose.yml` (diff resumido)
 ```diff
@@ -165,14 +165,14 @@ docker compose -f ~/duartec-infra/docker-compose.yml up -d n8n  # service name '
 
 **Si recreate falla o n8n no levanta:**
 ```bash
-cp ~/infra-audit/backups-2026-09-06/compose/docker-compose.yml.pre-tanda1b ~/duartec-infra/docker-compose.yml
-cp ~/infra-audit/backups-2026-09-06/compose/.env.pre-tanda1b ~/duartec-infra/.env  # solo si se tocó .env (no tocado esta tanda)
+cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/docker-compose.yml.pre-tanda1b ~/duartec-infra/docker-compose.yml
+cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/.env.pre-tanda1b ~/duartec-infra/.env  # solo si se tocó .env (no tocado esta tanda)
 docker compose -f ~/duartec-infra/docker-compose.yml up -d n8n
 docker logs n8n-unified --tail 30
 ss -lntup | grep 5678  # debe seguir vacío
 ```
 - Si `n8n_default` externa hiciera falta (no debe): `docker network create n8n_default && docker compose up -d n8n`
-- Backup compose pre-tanda1b está en `~/infra-audit/backups-2026-09-06/compose/docker-compose.yml.pre-tanda1b` (12K). También `~/infra-audit/backups-2026-09-06/cuarentena-*.tgz` + `ROLLBACK.md` de Tanda 1 siguen vigentes (no tocados).
+- Backup compose pre-tanda1b está en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/compose/docker-compose.yml.pre-tanda1b` (12K). También `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-*.tgz` + `ROLLBACK.md` de Tanda 1 siguen vigentes (no tocados).
 - No se hizo `docker rmi`, no volúmenes tocados.
 
 ---

@@ -53,9 +53,9 @@ Script:
 ### Backup
 
 ```bash
-mkdir -p ~/infra-audit/backups-2026-09-06
-cp ~/duartec-infra/scripts/tailscale-serve-apply.sh ~/infra-audit/backups-2026-09-06/tailscale-serve-apply.sh.bak
-ls -lh ~/infra-audit/backups-2026-09-06/tailscale-serve-apply.sh.bak
+mkdir -p ~/.agents/scratch/backups/infra-audit-backups-2026-09-06
+cp ~/duartec-infra/scripts/tailscale-serve-apply.sh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/tailscale-serve-apply.sh.bak
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/tailscale-serve-apply.sh.bak
 # -rwxr-xr-x 1 ubuntu ubuntu 6.1K Sep 6 03:11
 bash -n ~/duartec-infra/scripts/tailscale-serve-apply.sh  # validación pre-edit
 ```
@@ -159,10 +159,10 @@ fi
 ### Backup
 
 ```bash
-crontab -l > ~/infra-audit/backups-2026-09-06/crontab.pre-G3.bak  # 338 bytes
-cp /srv/automation/scripts/duartec-weekly-mail-maintenance.sh ~/infra-audit/backups-2026-09-06/
-ls -lh ~/infra-audit/backups-2026-09-06/crontab.pre-G3.bak
-ls -lh ~/infra-audit/backups-2026-09-06/duartec-weekly-mail-maintenance.sh # 7.7K
+crontab -l > ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G3.bak  # 338 bytes
+cp /srv/automation/scripts/duartec-weekly-mail-maintenance.sh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G3.bak
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-weekly-mail-maintenance.sh # 7.7K
 ```
 
 ### Comandos (limpieza)
@@ -200,7 +200,7 @@ VOL=$(docker volume inspect duartec-voice-ai_n8n_data_unified --format '{{.Mount
 sudo bash -c 'ls -lh /var/lib/docker/volumes/duartec-voice-ai_n8n_data_unified/_data/database* 2>&1 | head -20'
 sudo bash -c 'ls -lh /var/lib/docker/volumes/duartec-voice-ai_n8n_data_unified/_data/*.bak 2>&1 | head -20'
 ls -lh ~/duartec-infra/.env* 2>&1 | head -10
-ls -lh ~/infra-audit/backups-2026-09-06/sqlite-legacy/ 2>&1 | head -10
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/ 2>&1 | head -10
 ```
 
 **Vivo (kiri-vnic):**
@@ -218,7 +218,7 @@ Total vivo: 36M sqlite + 6.7M+6.7M legacy = **49.4M** en volumen. `*.bak` vivo �
 **Cuarentena tars ya existentes (sqlite-legacy 35M):**
 
 ```
-~/infra-audit/backups-2026-09-06/sqlite-legacy/
+~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/
   database-corrupted-backup.sqlite  6.7M
   database-recovered.sqlite         6.7M
   database.sqlite.v19.bak          22M   (copia cuarentenada)
@@ -249,14 +249,14 @@ Verificaciones realizadas:
 
 ```bash
 sudo bash -c 'ls -lh /var/lib/docker/volumes/duartec-voice-ai_n8n_data_unified/_data/*.bak'  # vacío OK
-du -sh ~/infra-audit/backups-2026-09-06/sqlite-legacy  # 35M
+du -sh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy  # 35M
 ls -lh ~/duartec-infra/.env*  # documentado, no borrar
 ```
 
 ### Post
 
 - Vivo: 36M + 13.4M legados, `ls *.bak` vacío.
-- Backup cuarentena: 35M en `~/infra-audit/backups-2026-09-06/sqlite-legacy` (ya existente, no modificado).
+- Backup cuarentena: 35M en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy` (ya existente, no modificado).
 - Env: `.env.backup-*` no tocados (delta 4 líneas documentado).
 
 ---
@@ -300,9 +300,9 @@ drwx------ 19 ubuntu ubuntu 4096 Aug 22 04:09 ~/portfolio-repo/.worktrees/virtua
 ### Comandos (cuarentena + limpieza)
 
 ```bash
-tar czf ~/infra-audit/backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz \
+tar czf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz \
   -C ~/portfolio-repo/.worktrees virtual-tier-portfolio 2>&1 | head -5  # exit 0
-ls -lh ~/infra-audit/backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz
 # -rw-rw-r-- 1 ubuntu ubuntu 146M Sep 6 03:11
 
 rm -rf ~/portfolio-repo/.worktrees/virtual-tier-portfolio 2>&1 | head -5  # exit 0 (solo tras verificar huérfano)
@@ -318,7 +318,7 @@ git -C ~/apps/duartec-hub worktree list  # 3 entradas vivas
 git -C ~/portfolio-repo worktree list  # 1 entrada (portfolio-repo)
 ls -ld ~/portfolio-repo/.worktrees  # 4.0K vacío
 du -sh ~/portfolio-repo/.worktrees  # 4.0K
-ls -lh ~/infra-audit/backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz  # 146M
+ls -lh ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz  # 146M
 ```
 
 Validación: huérfano eliminado, vivos preservados.
@@ -362,11 +362,11 @@ duartec-ollama
 
 | Archivo                                                      | Acción                        | Backup                                                                                               |
 | ------------------------------------------------------------ | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `~/duartec-infra/scripts/tailscale-serve-apply.sh`           | comentar 2 backends 8082      | `~/infra-audit/backups-2026-09-06/tailscale-serve-apply.sh.bak` (6.1K)                               |
-| crontab                                                      | borrar 1 línea weekly         | `~/infra-audit/backups-2026-09-06/crontab.pre-G3.bak` (338 bytes) + `crontab.pre-G2.bak` previo      |
-| `/srv/automation/scripts/duartec-weekly-mail-maintenance.sh` | **no borrado**, solo cron off | `~/infra-audit/backups-2026-09-06/duartec-weekly-mail-maintenance.sh` (7.7K)                         |
-| `~/portfolio-repo/.worktrees/virtual-tier-portfolio` (181M)  | cuarentenado + `rm -rf`       | `~/infra-audit/backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz` (146M)                 |
-| sqlite `corrupted`/`recovered` 13.4M                         | **conservado**                | ya en `~/infra-audit/backups-2026-09-06/sqlite-legacy` (35M) + tars `cuarentena-n8n-unified.tgz` 52M |
+| `~/duartec-infra/scripts/tailscale-serve-apply.sh`           | comentar 2 backends 8082      | `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/tailscale-serve-apply.sh.bak` (6.1K)                               |
+| crontab                                                      | borrar 1 línea weekly         | `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G3.bak` (338 bytes) + `crontab.pre-G2.bak` previo      |
+| `/srv/automation/scripts/duartec-weekly-mail-maintenance.sh` | **no borrado**, solo cron off | `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-weekly-mail-maintenance.sh` (7.7K)                         |
+| `~/portfolio-repo/.worktrees/virtual-tier-portfolio` (181M)  | cuarentenado + `rm -rf`       | `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz` (146M)                 |
+| sqlite `corrupted`/`recovered` 13.4M                         | **conservado**                | ya en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy` (35M) + tars `cuarentena-n8n-unified.tgz` 52M |
 | `.env.backup-*`                                              | **no borrado**                | delta 4 líneas documentado                                                                           |
 
 ---
@@ -377,7 +377,7 @@ duartec-ollama
 
 ```bash
 # Restaurar script:
-cp ~/infra-audit/backups-2026-09-06/tailscale-serve-apply.sh.bak ~/duartec-infra/scripts/tailscale-serve-apply.sh
+cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/tailscale-serve-apply.sh.bak ~/duartec-infra/scripts/tailscale-serve-apply.sh
 bash -n ~/duartec-infra/scripts/tailscale-serve-apply.sh
 bash ~/duartec-infra/scripts/tailscale-serve-apply.sh
 # o manual:
@@ -389,7 +389,7 @@ tailscale serve status | grep 8082  # debe mostrar 2 rutas
 ### Crontab weekly
 
 ```bash
-crontab ~/infra-audit/backups-2026-09-06/crontab.pre-G3.bak
+crontab ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/crontab.pre-G3.bak
 crontab -l | grep weekly  # debe mostrar 0 9 * * 0 ...weekly...
 # alternativa manual:
 (crontab -l; echo "0 9 * * 0 /srv/automation/scripts/duartec-weekly-mail-maintenance.sh >> /srv/logs/legacy-output/duartec-weekly-mail-maintenance.log 2>&1 # duartec-weekly-mail-maintenance") | crontab -
@@ -403,16 +403,16 @@ crontab -l | grep weekly  # debe mostrar 0 9 * * 0 ...weekly...
 # No se borró nada vivo; rollback solo si se hubiese limpiado:
 sudo bash -c 'ls -lh /var/lib/docker/volumes/duartec-voice-ai_n8n_data_unified/_data/database*'
 # restaurar desde cuarentena:
-sudo tar xzf ~/infra-audit/backups-2026-09-06/cuarentena-n8n-unified.tgz -C /  # contiene volumen
+sudo tar xzf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-n8n-unified.tgz -C /  # contiene volumen
 # o restaurar legacy específico:
-cp ~/infra-audit/backups-2026-09-06/sqlite-legacy/database-corrupted-backup.sqlite /tmp/
-cp ~/infra-audit/backups-2026-09-06/sqlite-legacy/database-recovered.sqlite /tmp/
+cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/database-corrupted-backup.sqlite /tmp/
+cp ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/database-recovered.sqlite /tmp/
 ```
 
 ### Worktree portfolio
 
 ```bash
-tar xzf ~/infra-audit/backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz -C ~/portfolio-repo/.worktrees
+tar xzf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-portfolio-repo-virtual-tier.tgz -C ~/portfolio-repo/.worktrees
 ls -ld ~/portfolio-repo/.worktrees/virtual-tier-portfolio  # 181M restaurado
 du -sh ~/portfolio-repo/.worktrees/virtual-tier-portfolio
 # Nota: git worktree list seguirá sin mostrarlo (huérfano no registrado); para re-registrar:

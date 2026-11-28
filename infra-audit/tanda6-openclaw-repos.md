@@ -103,11 +103,11 @@ contenido backups-2026-09-06: 82M (caddy, mariadb 29M, n8n 52M, etc.)
 
 ## 2) Limpieza quirúrgica (cuarentena + rm verificado)
 
-Todos los tars en `~/infra-audit/backups-2026-09-06/` (permisos ubuntu:ubuntu).
+Todos los tars en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` (permisos ubuntu:ubuntu).
 
 ### a) OpenClaw worktree modernize (658M) — CUARENTENADO + BORRADO
 - Verificación: `ls -ld` + `du -sh 658M` confirma existe y abandonado 15-May.
-- Tar: `tar czf ~/infra-audit/backups-2026-09-06/cuarentena-openclaw-modernize.tgz -C ~/.openclaw/.worktrees modernize`
+- Tar: `tar czf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-openclaw-modernize.tgz -C ~/.openclaw/.worktrees modernize`
   - Exit 0, tamaño **196M** (compresión 658M -> 196M)
   - `ls -lh` confirma 196M Sep 06 02:54
 - Rm: `rm -rf ~/.openclaw/.worktrees/modernize`
@@ -117,7 +117,7 @@ Todos los tars en `~/infra-audit/backups-2026-09-06/` (permisos ubuntu:ubuntu).
 
 ### b) /srv/ai/openclaw-config legacy (89M) — CUARENTENADO + BORRADO
 - Verificación: `ls -R | head -40` + `du -sh 89M` + `stat Modify 2026-08-23` confirma legacy sin cambios desde 13-May, 40+ .bak/.clobbered.
-- Tar: `tar czf ~/infra-audit/backups-2026-09-06/cuarentena-openclaw-legacy.tgz -C /srv/ai openclaw-config`
+- Tar: `tar czf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-openclaw-legacy.tgz -C /srv/ai openclaw-config`
   - Exit 0, tamaño **45M**, Sep 06 02:54
 - Rm: `sudo rm -rf /srv/ai/openclaw-config`
   - Exit 0, verificado `ls /srv/ai/openclaw-config` => No such file
@@ -145,7 +145,7 @@ Todos los tars en `~/infra-audit/backups-2026-09-06/` (permisos ubuntu:ubuntu).
   - `git -C virtual-tier-portfolio rev-parse --git-dir` => .git (independiente)
   - Estado: HEAD detached FETCH_HEAD, working tree clean, commit e2f9ae5
   - `git ls-tree HEAD` => 160000 commit e2f9ae5 (gitlink en superproject)
-- Tar: `tar czf ~/infra-audit/backups-2026-09-06/cuarentena-virtual-tier.tgz -C /srv/apps/portfolio/.worktrees virtual-tier-portfolio`
+- Tar: `tar czf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-virtual-tier.tgz -C /srv/apps/portfolio/.worktrees virtual-tier-portfolio`
   - Exit 0, tamaño **146M**, Sep 06 02:54
 - Rm: `rm -rf /srv/apps/portfolio/.worktrees/virtual-tier-portfolio`
   - Exit 0, verificado `ls .../virtual-tier-portfolio` => No such file
@@ -156,7 +156,7 @@ Todos los tars en `~/infra-audit/backups-2026-09-06/` (permisos ubuntu:ubuntu).
 
 ### e) ocmonitor-share sin remote (288M) — BACKUP SOLO, NO BORRADO
 - Verificación: `ls ~/ocmonitor-share` => 20+ archivos, `git remote -v` vacío (exit 0, sin salida), `du -sh 288M`.
-- Tar: `tar czf ~/infra-audit/backups-2026-09-06/cuarentena-ocmonitor-share.tgz -C ~ ocmonitor-share`
+- Tar: `tar czf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-ocmonitor-share.tgz -C ~ ocmonitor-share`
   - Exit 0, tamaño **59M**, Sep 06 02:55
 - Rm: **NO realizado**. Documentado que necesita remote antes de cualquier borrado. Riesgo de pérdida sin backup remoto.
 - Acción futura: crear remote (GitHub/GitLab) y push, luego re-evaluar.
@@ -192,10 +192,10 @@ Todos los tars en `~/infra-audit/backups-2026-09-06/` (permisos ubuntu:ubuntu).
 
 | Ruta | Tamaño tgz | Origen | Tamaño origen | Ratio |
 |------|------------|--------|---------------|-------|
-| `~/infra-audit/backups-2026-09-06/cuarentena-openclaw-modernize.tgz` | 196M | `~/.openclaw/.worktrees/modernize` | 658M | 30% |
-| `~/infra-audit/backups-2026-09-06/cuarentena-openclaw-legacy.tgz` | 45M | `/srv/ai/openclaw-config` | 89M | 51% |
-| `~/infra-audit/backups-2026-09-06/cuarentena-virtual-tier.tgz` | 146M | `/srv/apps/portfolio/.worktrees/virtual-tier-portfolio` | 181M | 81% |
-| `~/infra-audit/backups-2026-09-06/cuarentena-ocmonitor-share.tgz` | 59M | `~/ocmonitor-share` | 288M | 20% |
+| `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-openclaw-modernize.tgz` | 196M | `~/.openclaw/.worktrees/modernize` | 658M | 30% |
+| `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-openclaw-legacy.tgz` | 45M | `/srv/ai/openclaw-config` | 89M | 51% |
+| `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-virtual-tier.tgz` | 146M | `/srv/apps/portfolio/.worktrees/virtual-tier-portfolio` | 181M | 81% |
+| `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-ocmonitor-share.tgz` | 59M | `~/ocmonitor-share` | 288M | 20% |
 | **Total nueva cuarentena** | **446M** | **Total origen** | **1.2G** | — |
 | Previos (caddy, mariadb 29M, n8n 52M, sandbox-tls 13K) | 82M | — | — | — |
 | **Total backups-2026-09-06** | **~528M** | — | — | — |
@@ -206,29 +206,29 @@ Verificación tar: `tar tzf <tgz> | head` ok (no mostrado pero exit 0).
 
 ## 5) Rollback
 
-Todos los rms tienen tar previo en `~/infra-audit/backups-2026-09-06/` . Para revertir:
+Todos los rms tienen tar previo en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` . Para revertir:
 
 ```bash
 # modernize (restaura worktree abandonado)
 mkdir -p ~/.openclaw/.worktrees
-tar xzf ~/infra-audit/backups-2026-09-06/cuarentena-openclaw-modernize.tgz -C ~/.openclaw/.worktrees
+tar xzf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-openclaw-modernize.tgz -C ~/.openclaw/.worktrees
 ls -ld ~/.openclaw/.worktrees/modernize && du -sh ~/.openclaw/.worktrees/modernize
 
 # openclaw-config legacy (requiere sudo)
 sudo mkdir -p /srv/ai
-sudo tar xzf ~/infra-audit/backups-2026-09-06/cuarentena-openclaw-legacy.tgz -C /srv/ai
+sudo tar xzf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-openclaw-legacy.tgz -C /srv/ai
 ls -ld /srv/ai/openclaw-config && du -sh /srv/ai/openclaw-config
 
 # virtual-tier-portfolio (restaura checkout huérfano)
 mkdir -p /srv/apps/portfolio/.worktrees
-tar xzf ~/infra-audit/backups-2026-09-06/cuarentena-virtual-tier.tgz -C /srv/apps/portfolio/.worktrees
+tar xzf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-virtual-tier.tgz -C /srv/apps/portfolio/.worktrees
 ls -ld /srv/apps/portfolio/.worktrees/virtual-tier-portfolio && du -sh /srv/apps/portfolio/.worktrees/virtual-tier-portfolio
 # Nota: esto restaura el directory checkout, pero el gitlink en índice sigue D.
 # Para restaurar índice gitlink: git -C /srv/apps/portfolio restore .worktrees/virtual-tier-portfolio
 # O para limpiar índice (si se decide borrar gitlink): git -C /srv/apps/portfolio rm --cached .worktrees/virtual-tier-portfolio
 
 # ocmonitor-share (no fue borrado, pero si se borra futuro)
-tar xzf ~/infra-audit/backups-2026-09-06/cuarentena-ocmonitor-share.tgz -C ~
+tar xzf ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-ocmonitor-share.tgz -C ~
 ls -ld ~/ocmonitor-share && du -sh ~/ocmonitor-share
 ```
 
@@ -248,7 +248,7 @@ Validar tras rollback: `systemctl --user is-active openclaw-gateway` debe seguir
 - **Riesgo gateway**: modernize y legacy no son usados por gateway (gateway usa `~/.openclaw` activo y npm proyecto b42d...). Verificado `systemctl status` y `journalctl` sin errores post-rm. Riesgo bajo. Rollback tar disponible.
 - **Riesgo npm dedup**: si se borra acpx 3.2G o lancedb 950M por error, gateway perdería deps. Mitigado: no se tocó en esta tanda; próxima requiere `ps` + diff + restart test.
 - **Riesgo virtual-tier gitlink D**: `git status` ahora D puede ensuciar deploys alineados si el deploy hace `git status` check. Mitigación: documentado; próxima tanda decidir entre `git restore` (restaura pointer) o `git rm --cached` (limpia pointer) tras confirmar que commit e2f9ae5 ya no es necesario. Tar 146M permite restaurar checkout si se necesita audit.
-- **Riesgo espacio**: backups ocupan 528M en `~/infra-audit/backups-2026-09-06` (446M nuevos). No se hizo `docker rmi` ni `apt purge` en esta tanda (por instrucción). Espacio neto liberado: ~928M (658+89+181) - 446M tars = **~482M neto** (más 59M ocmonitor backup que no liberó origen).
+- **Riesgo espacio**: backups ocupan 528M en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06` (446M nuevos). No se hizo `docker rmi` ni `apt purge` en esta tanda (por instrucción). Espacio neto liberado: ~928M (658+89+181) - 446M tars = **~482M neto** (más 59M ocmonitor backup que no liberó origen).
 - **Riesgo permisos**: `/srv/ai/openclaw-config` removido con sudo; `/srv/ai` queda vacío (4.0K). Si algún servicio esperaba legacy config, fallaría — pero legacy sin cambios desde May y active config es `~/.openclaw/openclaw.json`, por lo que riesgo bajo. Rollback sudo tar disponible.
 
 ---
@@ -258,7 +258,7 @@ Validar tras rollback: `systemctl --user is-active openclaw-gateway` debe seguir
 - **Cuarentenado/borrado:** 3 paths, **928M origen** (658M modernize + 89M legacy + 181M virtual-tier) en **387M tgz** (196+45+146). Total con ocmonitor backup (no borrado) = 446M tgz / 1.2G origen.
 - **Dejado:** npm 4.5G (acpx 3.2G, lancedb 950M, codex activo 292M), canvas 509M, agents 1.1G, ocmonitor 288M (solo backup 59M), worktree mission-alpha prunable (no tocado).
 - **Validación:** gateway active, 24 contenedores, 6.4G OpenClaw, legacy y modernize No such file, journals limpios.
-- **Rollback:** `tar xzf` en `~/infra-audit/backups-2026-09-06/cuarentena-*.tgz` (ver sección 5).
+- **Rollback:** `tar xzf` en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/cuarentena-*.tgz` (ver sección 5).
 
 No se ejecutó `docker rmi` ni `apt purge` en esta tanda.
 

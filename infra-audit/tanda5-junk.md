@@ -91,22 +91,22 @@ docker ps --format "{{.Names}}" | wc -l  # 24
 
 ### 2.1 Caddyfile.bak (23 ficheros, 208K)
 ```bash
-sudo mkdir -p ~/infra-audit/backups-2026-09-06/caddy-bak
-sudo cp -a /etc/caddy/Caddyfile.bak* /etc/caddy/Caddyfile.backup* ~/infra-audit/backups-2026-09-06/caddy-bak/
-sudo chown -R ubuntu:ubuntu ~/infra-audit/backups-2026-09-06/caddy-bak
+sudo mkdir -p ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy-bak
+sudo cp -a /etc/caddy/Caddyfile.bak* /etc/caddy/Caddyfile.backup* ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy-bak/
+sudo chown -R ubuntu:ubuntu ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy-bak
 sudo rm -f /etc/caddy/Caddyfile.bak* /etc/caddy/Caddyfile.backup*
 ```
-- **Copiados 23/23** a `~/infra-audit/backups-2026-09-06/caddy-bak/` (verificado `ls -1 | wc -l =23`, `du -sh 208K`)
+- **Copiados 23/23** a `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy-bak/` (verificado `ls -1 | wc -l =23`, `du -sh 208K`)
 - **Borrados 23/23** de `/etc/caddy/` (verificado `ls /etc/caddy/*.bak* → No such file`, `ls -l /etc/caddy/` solo `Caddyfile`)
-- **No tocado:** `Caddyfile` vivo (17134B), `caddy_data`/`caddy_logs` volúmenes, `~/infra-audit/backups-2026-09-06/caddy/` histórico (132K).
+- **No tocado:** `Caddyfile` vivo (17134B), `caddy_data`/`caddy_logs` volúmenes, `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy/` histórico (132K).
 
 ### 2.2 Backups duartec-infra (3 ficheros, 16K efectivos / 24K du)
 ```bash
-mkdir -p ~/infra-audit/backups-2026-09-06/duartec-infra-bak
-cp -a ~/duartec-infra/Caddyfile.bak ~/duartec-infra/docker-compose.yml.bak* ~/infra-audit/backups-2026-09-06/duartec-infra-bak/
+mkdir -p ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-infra-bak
+cp -a ~/duartec-infra/Caddyfile.bak ~/duartec-infra/docker-compose.yml.bak* ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-infra-bak/
 rm -f ~/duartec-infra/Caddyfile.bak ~/duartec-infra/docker-compose.yml.bak*
 ```
-- **Copiados 3/3** (3.1K+6.7K+6.6K, du 24K) → `~/infra-audit/backups-2026-09-06/duartec-infra-bak/` (verificado `ls -lh`)
+- **Copiados 3/3** (3.1K+6.7K+6.6K, du 24K) → `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-infra-bak/` (verificado `ls -lh`)
 - **Borrados 3/3** de `~/duartec-infra/` (verificado `ls *.bak* → No such file`)
 - **No tocado:** `~/duartec-infra/.env` (4.8K), `.env.backup-*` (4.6K), `.env.bak.*` (3.9K), `.env.rollback-*` (4.4K), `.env.example` (2.7K) — preservados como rollback canónico.
 - **Riesgo G:** `.env` no tocado, `docker-compose.yml` vivo intacto (validado `docker ps 24`).
@@ -114,12 +114,12 @@ rm -f ~/duartec-infra/Caddyfile.bak ~/duartec-infra/docker-compose.yml.bak*
 ### 2.3 SQLite legacy (volumen n8n unified)
 ```bash
 VOL=/var/lib/docker/volumes/duartec-voice-ai_n8n_data_unified/_data
-mkdir -p ~/infra-audit/backups-2026-09-06/sqlite-legacy
-sudo cp -a "$VOL"/database-corrupted-backup.sqlite "$VOL"/database-recovered.sqlite "$VOL"/database.sqlite.v19.bak ~/infra-audit/backups-2026-09-06/sqlite-legacy/
-sudo chown ubuntu:ubuntu ~/infra-audit/backups-2026-09-06/sqlite-legacy/*
+mkdir -p ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy
+sudo cp -a "$VOL"/database-corrupted-backup.sqlite "$VOL"/database-recovered.sqlite "$VOL"/database.sqlite.v19.bak ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/
+sudo chown ubuntu:ubuntu ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/*
 sudo rm -f "$VOL"/database.sqlite.v19.bak   # solo *.bak patrón
 ```
-- **Backups 35M copiados 3/3** a `~/infra-audit/backups-2026-09-06/sqlite-legacy/` (6.7M+6.7M+22M, du 35M, verificado `ls -lh`)
+- **Backups 35M copiados 3/3** a `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/` (6.7M+6.7M+22M, du 35M, verificado `ls -lh`)
 - **Borrado 1/3** → `database.sqlite.v19.bak` (22M) **eliminado** de volumen (verificado `sudo bash -c 'ls *.bak*' → No such file`, `sudo ls -lh /data` solo 2 backups restantes)
 - **Preservados 2/3** → `database-corrupted-backup.sqlite` (6.7M) y `database-recovered.sqlite` (6.7M) **copiados pero NO borrados** (no match `*.bak`/`*.backup` estricto, política conservadora). Quedan para próxima tanda con confirmación de `database.sqlite` vivo OK (`36M` + wal/shm intactos).
 - **No tocado:** `database.sqlite` (36M), `database.sqlite-shm` (32K), `database.sqlite-wal` (113K), `n8nEventLog*`, `yt-dlp`, `bin`, `storage`.
@@ -165,32 +165,32 @@ ss -tlnp | grep 8082  # vacío (muerto confirmado)
 
 ### 4.1 Caddyfile.bak (23 ficheros)
 ```bash
-sudo cp -a ~/infra-audit/backups-2026-09-06/caddy-bak/Caddyfile.bak* /etc/caddy/ 2>/dev/null
-sudo cp -a ~/infra-audit/backups-2026-09-06/caddy-bak/Caddyfile.backup* /etc/caddy/ 2>/dev/null
+sudo cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy-bak/Caddyfile.bak* /etc/caddy/ 2>/dev/null
+sudo cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy-bak/Caddyfile.backup* /etc/caddy/ 2>/dev/null
 sudo caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile && sudo systemctl reload caddy
 # o restaurar uno concreto:
-sudo cp -a ~/infra-audit/backups-2026-09-06/caddy-bak/Caddyfile.bak-20260829-001804-login-route /etc/caddy/Caddyfile && sudo caddy reload --config /etc/caddy/Caddyfile
+sudo cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/caddy-bak/Caddyfile.bak-20260829-001804-login-route /etc/caddy/Caddyfile && sudo caddy reload --config /etc/caddy/Caddyfile
 ```
 
 ### 4.2 duartec-infra bak (3 ficheros)
 ```bash
-cp -a ~/infra-audit/backups-2026-09-06/duartec-infra-bak/Caddyfile.bak ~/duartec-infra/
-cp -a ~/infra-audit/backups-2026-09-06/duartec-infra-bak/docker-compose.yml.bak* ~/duartec-infra/
+cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-infra-bak/Caddyfile.bak ~/duartec-infra/
+cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/duartec-infra-bak/docker-compose.yml.bak* ~/duartec-infra/
 ```
 
 ### 4.3 SQLite legacy (22M v19.bak + 2x6.7M copiados)
 ```bash
 VOL=/var/lib/docker/volumes/duartec-voice-ai_n8n_data_unified/_data
 # restaurar v19.bak (el único borrado del volumen)
-sudo cp -a ~/infra-audit/backups-2026-09-06/sqlite-legacy/database.sqlite.v19.bak "$VOL"/
+sudo cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/database.sqlite.v19.bak "$VOL"/
 sudo chown opc:opc "$VOL"/database.sqlite.v19.bak
 # restaurar corrupted/recovered si se hubiera borrado en próxima tanda (ahora solo copia preventiva, no necesario)
-sudo cp -a ~/infra-audit/backups-2026-09-06/sqlite-legacy/database-corrupted-backup.sqlite "$VOL"/
-sudo cp -a ~/infra-audit/backups-2026-09-06/sqlite-legacy/database-recovered.sqlite "$VOL"/
+sudo cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/database-corrupted-backup.sqlite "$VOL"/
+sudo cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/database-recovered.sqlite "$VOL"/
 # si database.sqlite vivo se corrompe, restaurar desde backup más reciente (NO automático):
 docker stop n8n-unified
 sudo cp -a "$VOL"/database.sqlite "$VOL"/database.sqlite.pre-rollback
-sudo cp -a ~/infra-audit/backups-2026-09-06/sqlite-legacy/database.sqlite.v19.bak "$VOL"/database.sqlite
+sudo cp -a ~/.agents/scratch/backups/infra-audit-backups-2026-09-06/sqlite-legacy/database.sqlite.v19.bak "$VOL"/database.sqlite
 sudo chown opc:opc "$VOL"/database.sqlite && docker start n8n-unified
 ```
 
@@ -215,7 +215,7 @@ git -C /srv/apps/web-duartec worktree prune  # reversible (solo limpia refs prun
 | **`virtual-tier-portfolio` huérfano** | `/srv/apps/portfolio/.worktrees/virtual-tier-portfolio` | 348 bloques (~1.5G estimado `du -sh`) | No es worktree, es checkout con `.git` propio, necesita `du -sh` y `git status --porcelain` | Verificar `git log --oneline -5` y `git remote -v`, si duplicado de `virtualTierPortfolio` → `rm -rf` tras mover a `/tmp/` |
 | **`mission-alpha-v3-scheduler` prunable** | `git worktree list` | 0B | Path inexistente | `git -C /srv/apps/portfolio worktree prune -v` y `git branch -d codex/mission-alpha-v3-scheduler` si merged |
 | **`.env.backup-*` / `.env.bak.*`** | `~/duartec-infra/` | 13K (4.6K+3.9K+4.4K) | No match `*.bak*` en raíz, son `.env.*` | Revisar rotación (quedan 3 backups env, no urgente) |
-| **web-duartec-auto-update** | `~/infra-audit/backups-2026-09-06/systemd` | 4K | Dejado intencionalmente | No tocar |
+| **web-duartec-auto-update** | `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/systemd` | 4K | Dejado intencionalmente | No tocar |
 
 **No se hizo `caddy reload` en esta tanda** (salvo `caddy fmt --overwrite` check que no altera semántica). Host Caddy ya limpio; reload innecesario hasta que se edite tailscale.
 
@@ -228,10 +228,10 @@ git -C /srv/apps/web-duartec worktree prune  # reversible (solo limpia refs prun
 | Caddyfile.bak (/etc/caddy) | **23** | **208K** (`du`) | `caddy-bak/` 208K/23f ✓ | **23 borrados** ✓ | `ls *.bak*` vacío |
 | duartec-infra bak | **3** | **16K** (24K du) | `duartec-infra-bak/` 24K/3f ✓ | **3 borrados** ✓ | `*.bak*` vacío |
 | sqlite legacy | **3 copiados / 1 borrado** | **35M** (6.7M+6.7M+22M) | `sqlite-legacy/` 35M/3f ✓ | **22M liberados** (v19.bak), 13.4M retenidos (política conservadora) | `*.bak*` vacío, 2 sqlite backup restantes |
-| **Total esta tanda** | **27 copiados, 27 borrados** | **≈35.2M** (0.2M caddy+infra + 35M sqlite) | 35M+208K+24K en `~/infra-audit/backups-2026-09-06/` | **22M net liberados en volumen** (+13.4M copiados preventivamente) | 24 contenedores OK |
+| **Total esta tanda** | **27 copiados, 27 borrados** | **≈35.2M** (0.2M caddy+infra + 35M sqlite) | 35M+208K+24K en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` | **22M net liberados en volumen** (+13.4M copiados preventivamente) | 24 contenedores OK |
 
 **Validación:** `caddy validate` OK, `systemctl is-active caddy` active, `docker ps` 24, `curl 19080` 200, `curl 3000/3001` OK, `ls /etc/caddy/*.bak*` vacío, `ls _data/*.bak*` vacío.
 
-**Riesgos:** **Bajo.** Todos los borrados tienen copia `cp -a` en `~/infra-audit/backups-2026-09-06/` con ownership corregido. `database.sqlite` vivo no tocado. No se modificó `Caddyfile` vivo ni `docker-compose.yml` vivo. Rollback es `cp` de vuelta + `systemctl reload caddy` o `docker start n8n-unified`. Tailscale `8082` se dejó intacto para evitar romper `openwebui.tail4b3cf6.ts.net` si aún hay clientes (aunque `ss` confirma muerto, se necesita grep de tráfico 7d antes de reset).
+**Riesgos:** **Bajo.** Todos los borrados tienen copia `cp -a` en `~/.agents/scratch/backups/infra-audit-backups-2026-09-06/` con ownership corregido. `database.sqlite` vivo no tocado. No se modificó `Caddyfile` vivo ni `docker-compose.yml` vivo. Rollback es `cp` de vuelta + `systemctl reload caddy` o `docker start n8n-unified`. Tailscale `8082` se dejó intacto para evitar romper `openwebui.tail4b3cf6.ts.net` si aún hay clientes (aunque `ss` confirma muerto, se necesita grep de tráfico 7d antes de reset).
 
 **Siguiente paso recomendado:** Tanda 6 — `tailscale serve reset` 8443/openwebui tras confirmar 0 hits, `git worktree prune` + stash dirty, y segunda pasada sqlite (borrar `corrupted`/`recovered` tras 7d).
