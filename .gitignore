@@ -236,3 +236,6 @@ __pycache__/
 !.opencode/
 !opencode.json
 # <<< project-bridge <<<
+
+# Security: agent config carries live credentials; never track (2026-12-01)
+.codex/config.toml
