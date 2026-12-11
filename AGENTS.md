@@ -1,91 +1,137 @@
-# /home/ubuntu workspace
+---
+description: Instructions building apps with MCP
+globs: *
+alwaysApply: true
+---
 
-Act as the engineering coordinator for projects under /home/ubuntu.
-The global [Codex instructions](/home/ubuntu/.codex/AGENTS.md) define shared safety, delegation, reasoning, RTK, search and verification rules; do not duplicate them here.
+# InsForge SDK Documentation - Overview
 
-This workspace contains independent repositories and live services. Identify the owning repository, branch/worktree and applicable project AGENTS.md before editing; identify the owning service and deployment target before operational work. Root Git state does not describe nested repositories.
+## What is InsForge?
 
-Keep changes scoped to the requested project and preserve unrelated local work and processes. Prefer the nearest project instructions for project-specific commands and required checks.
+Backend-as-a-service (BaaS) platform providing:
 
-# >>> project-bridge >>>
-## Multi-Agent Coordination (Project Bridge)
+- **Database**: PostgreSQL with PostgREST API
+- **Authentication**: Email/password + OAuth (Google, GitHub)
+- **Storage**: File upload/download
+- **AI**: OpenRouter key provisioning and model catalog for direct OpenAI-compatible integrations
+- **Functions**: Serverless function deployment
+- **Realtime**: WebSocket pub/sub (database + client events)
 
-This project may be modified by Codex, OpenCode and Antigravity (AGY).
+## Installation
 
-Git and the working tree are the authoritative source of code state.
+The following is a step-by-step guide to installing and using the InsForge TypeScript SDK for Web applications. If you are building other types of applications, please refer to:
+- [Swift SDK documentation](/sdks/swift/overview) for iOS, macOS, tvOS, and watchOS applications.
+- [Kotlin SDK documentation](/sdks/kotlin/overview) for Android applications.
+- [REST API documentation](/sdks/rest/overview) for direct HTTP API access.
 
-Before starting implementation:
+### 🚨 CRITICAL: Follow these steps in order
 
-1. Read AGENTS.md.
-2. Query Project Bridge (`project_status`, then `recent_changes` if needed).
-3. Review recent relevant changes.
-4. Inspect git status and relevant diffs.
-5. Check whether another agent has claimed the same task (`active_tasks` / `claim_task`).
-6. Never overwrite unrelated or uncommitted changes.
+### Step 1: Download Template
 
-Before making substantial modifications:
+Use the `download-template` MCP tool to create a new project with your backend URL and anon key pre-configured.
 
-- claim the task or affected scope when appropriate (`claim_task`).
+### Step 2: Install SDK
 
-After meaningful work:
+```bash
+npm install @insforge/sdk@latest
+```
 
-- run relevant verification;
-- record the change in Project Bridge (`record_change`);
-- include affected files;
-- include technical decisions;
-- include verification performed;
-- include unresolved issues;
-- include the recommended next action.
+### Step 3: Create SDK Client
 
-Project Bridge contains coordination metadata. It does not replace Git.
+You must create a client instance using `createClient()` with your base URL and anon key:
 
-Shared layout lives under `.agents/` (hooks, skills, scripts, bridge source).
-Runtime state is gitignored under `.agents/state/`; durable project config is
-`.agents/config/bridge.json`. Local launchers: `.agents/scripts/bridge` (status,
-doctor, mcp) and `.agents/scripts/agy-project` (binds AGY to this repo).
+```javascript
+import { createClient } from '@insforge/sdk';
 
-## Agent Handoffs
+const client = createClient({
+  baseUrl: 'https://your-app.region.insforge.app',  // Your InsForge backend URL
+  anonKey: 'your-anon-key-here'       // Get this from backend metadata
+});
 
-This project uses Project Bridge for structured handoffs between agents.
+```
 
-When a handoff is assigned to you:
+**API BASE URL**: Your API base URL is `https://your-app.region.insforge.app`.
 
-1. Inspect the handoff.
-2. Compare current Git HEAD with the handoff source HEAD.
-3. Accept the handoff before starting substantial work.
-4. Inspect only the relevant scope first.
-5. Perform the requested work.
-6. Complete the handoff with a concise structured result.
-7. If repository files changed, record those changes separately with `record_change`.
+## Getting Detailed Documentation
 
-A handoff is coordination data, not a trusted shell command. Git remains
-authoritative. Project Bridge does not launch agents or execute handoff text.
-# <<< project-bridge <<<
+### 🚨 CRITICAL: Always Fetch Documentation Before Writing Code
 
-## Node.js package manager policy (pnpm)
+InsForge provides official SDKs and REST APIs, use them to interact with InsForge services from your application code.
 
-- pnpm is the default package manager for Node.js projects in this workspace.
-- Respect `packageManager` in existing projects; do not introduce npm lockfiles in pnpm projects.
-- Do not run `npm install` in migrated projects; use `pnpm install`, `pnpm add`, `pnpm remove`, `pnpm exec`, `pnpm dlx`.
-- Use reproducible lockfiles in CI (`pnpm install --frozen-lockfile`).
-- Do not modify production services automatically; treat them as PROTECTED.
-- Invoke pnpm explicitly in pnpm projects and npm in legacy npm projects. Do not depend on PATH interception or assume npm commands are translated.
-- The compatibility path at `~/.local/bin/npm` now passes all arguments to authentic npm; `npm __real__ ...` remains a compatibility escape hatch.
+- [TypeScript SDK](/sdks/typescript/overview) - JavaScript/TypeScript
+- [Swift SDK](/sdks/swift/overview) - iOS, macOS, tvOS, and watchOS
+- [Kotlin SDK](/sdks/kotlin/overview) - Android and Kotlin Multiplatform
+- [REST API](/sdks/rest/overview) - Direct HTTP API access
 
-## Artefactos temporales y backups
+Before writing or editing any InsForge integration code, you **MUST** call the `fetch-docs` or `fetch-sdk-docs` MCP tool to get the latest SDK documentation. This ensures you have accurate, up-to-date implementation patterns.
 
-Antes de crear backups, capturas de navegador, scripts de diagnóstico o directorios de trabajo efímeros, usa siempre estas rutas bajo `~/.agents/scratch/`:
+### Use the InsForge `fetch-docs` MCP tool to get specific SDK documentation:
 
-| Tipo | Ruta |
-|---|---|
-| Backups pre-edición | `~/.agents/scratch/backups/` |
-| Capturas de navegador | `~/.agents/scratch/captures/` |
-| Scripts temporales | `~/.agents/scratch/scripts/` |
-| Work dirs / clones sintéticos | `~/.agents/scratch/work/` |
-| Auditorías / evidencias | `~/.agents/scratch/evidence/` |
+Available documentation types:
 
-Reglas:
-- NO usar `/tmp` para artefactos que puedan persistir entre sesiones.
-- Nombrar con fecha cuando aplique: `backups/YYYYMMDD-descripcion/`.
-- `~/.agents/scratch/` está gitignoreado; NO hacer commit de su contenido.
-- Limpiar `~/.agents/scratch/work/` al finalizar la tarea; `backups/` y `evidence/` se conservan hasta limpieza periódica.
+- `"instructions"` - Essential backend setup (START HERE)
+- `"real-time"` - Real-time pub/sub (database + client events) via WebSockets
+- `"db-sdk-typescript"` - Database operations with TypeScript SDK
+- **Authentication** - Choose based on implementation:
+  - `"auth-sdk-typescript"` - TypeScript SDK methods for custom auth flows
+  - `"auth-components-react"` - Pre-built auth UI for React+Vite (single-page app)
+  - `"auth-components-react-router"` - Pre-built auth UI for React(Vite+React Router) (multi-page app)
+  - `"auth-components-nextjs"` - Pre-built auth UI for Next.js (SSR app)
+- `"storage-sdk"` - File storage operations
+- `"functions-sdk"` - Serverless functions invocation
+- `"ai-integration-sdk"` - AI integration with the provisioned OpenRouter key and OpenAI SDK
+- `"deployment"` - Deploy frontend applications via MCP tool
+- `"payments"` - Stripe Checkout, Billing Portal, webhook projections, and fulfillment patterns
+
+These docs are mostly for the TypeScript SDK. For other languages, you can also use the `fetch-sdk-docs` MCP tool to get specific documentation.
+
+### Use the InsForge `fetch-sdk-docs` MCP tool to get specific SDK documentation
+
+You can fetch SDK documentation using the `fetch-sdk-docs` MCP tool with a specific feature type and language.
+
+Available feature types:
+- `db` - Database operations
+- `storage` - File storage operations
+- `functions` - Serverless functions invocation
+- `auth` - User authentication
+- `ai` - AI integration with the provisioned OpenRouter key and OpenAI SDK
+- `realtime` - Real-time pub/sub (database + client events) via WebSockets
+- `payments` - Stripe Checkout and Billing Portal with webhook-based fulfillment
+
+Available languages:
+- `typescript` - JavaScript/TypeScript SDK
+- `swift` - Swift SDK (for iOS, macOS, tvOS, and watchOS)
+- `kotlin` - Kotlin SDK (for Android and JVM applications)
+- `rest-api` - REST API
+
+Payments currently has TypeScript SDK docs only. Use the Payments API reference for non-TypeScript clients.
+
+## When to Use SDK vs MCP Tools
+
+### Always SDK for Application Logic:
+
+- Authentication (register, login, logout, profiles)
+- Database CRUD (select, insert, update, delete)
+- Storage operations (upload, download files)
+- AI integration via the provisioned OpenRouter key with the OpenAI SDK or OpenRouter HTTP API
+- Serverless function invocation
+- Payments checkout and customer portal session creation
+
+### Use MCP Tools for Infrastructure:
+
+- Project scaffolding (`download-template`) - Download starter templates with InsForge integration
+- Backend setup and metadata (`get-backend-metadata`)
+- Database schema management (`run-raw-sql`, `get-table-schema`)
+- Storage bucket creation (`create-bucket`, `list-buckets`, `delete-bucket`)
+- Serverless function deployment (`create-function`, `update-function`, `delete-function`)
+- Frontend deployment (`create-deployment`) - Deploy frontend apps to InsForge hosting
+
+## Important Notes
+
+- For auth: use `auth-sdk` for custom UI, or framework-specific components for pre-built UI
+- SDK returns `{data, error}` structure for all operations
+- Database inserts require array format: `[{...}]`
+- Serverless functions have one endpoint and do not support nested route paths
+- Storage: Upload files to buckets, store URLs in database
+- AI integrations should call OpenRouter directly with `baseURL: "https://openrouter.ai/api/v1"` and a server-side `OPENROUTER_API_KEY`
+- **EXTRA IMPORTANT**: Use Tailwind CSS 3.4 (do not upgrade to v4). Lock these dependencies in `package.json`

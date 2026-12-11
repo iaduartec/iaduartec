@@ -1,5 +1,10 @@
 services:
   postgres:
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
     image: ghcr.io/insforge/postgres-all:latest
 
     restart: unless-stopped
@@ -20,6 +25,11 @@ services:
       retries: 5
 
   postgrest:
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
     image: postgrest/postgrest:v12.2.12
 
     ports:
@@ -48,7 +58,12 @@ services:
       - insforge-network
 
   insforge:
-    image: local/insforge-oss:v1.5.0-redacted
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    image: local/insforge-oss:v2.3.5-redacted
     build:
       context: .
       dockerfile: Dockerfile.insforge-redacted
@@ -117,6 +132,11 @@ services:
 
   # Deno serverless runtime for edge functions
   deno:
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
     image: ghcr.io/insforge/deno-runtime:latest
 
     working_dir: /app
