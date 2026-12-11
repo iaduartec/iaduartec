@@ -46,6 +46,8 @@ PLACEHOLDER = re.compile(
       | \$\{.*\}        # ${VAR}
       | \$[A-Z_]+       # $VAR
       | env:.*          # env:NAME
+      | \{env:.*\}      # {env:NAME} (OpenCode)
+      | \{file:.*\}     # {file:path} (OpenCode)
       | \{\{.*\}\}
       | changeme
       | placeholder

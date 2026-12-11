@@ -12,6 +12,18 @@
           "PROJECT_BRIDGE_AGENT": "opencode"
         }
       }
+    },
+    "insforge": {
+      "type": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@insforge/mcp@latest"
+      ],
+      "environment": {
+        "API_KEY": "{file:/home/ubuntu/.config/opencode/secrets/insforge-api-key}",
+        "API_BASE_URL": "https://kiri-vnic.tail4b3cf6.ts.net:9445"
+      }
     }
   }
 }
